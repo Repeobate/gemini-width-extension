@@ -1,5 +1,5 @@
 (() => {
-  const INSTANCE_VERSION = '1.1.0';
+  const INSTANCE_VERSION = '1.2.0';
   if (window.__GWC_INSTANCE_VERSION__ === INSTANCE_VERSION) return;
   window.__GWC_INSTANCE_VERSION__ = INSTANCE_VERSION;
 
@@ -35,6 +35,52 @@
     return Math.min(100, Math.max(40, Math.round(num)));
   }
 
+  const HAS_CHAT_SELECTOR =
+    'user-query, model-response, [data-test-id="user-query"], [data-testid="latest-turn-exchange"]';
+  const TABLE_SELECTORS = [
+    '.markdown-main-panel table',
+    '.markdown table',
+    'table-block table',
+    '.table-block table',
+    '[data-chat-container] article table',
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table'
+  ].join(',\n        ');
+  const TABLE_CELL_SELECTORS = [
+    '.markdown-main-panel table th',
+    '.markdown-main-panel table td',
+    '.markdown table th',
+    '.markdown table td',
+    'table-block table th',
+    'table-block table td',
+    '.table-block table th',
+    '.table-block table td',
+    '[data-chat-container] article table th',
+    '[data-chat-container] article table td',
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table th',
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td'
+  ].join(',\n        ');
+  const TABLE_CELL_CHILD_SELECTORS = [
+    '.markdown-main-panel table th > *',
+    '.markdown-main-panel table td > *',
+    '.markdown table th > *',
+    '.markdown table td > *',
+    'table-block table th > *',
+    'table-block table td > *',
+    '.table-block table th > *',
+    '.table-block table td > *',
+    '[data-chat-container] article table th > *',
+    '[data-chat-container] article table td > *',
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table th > *',
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td > *'
+  ].join(',\n        ');
+
+  function getInputContainer() {
+    return (
+      document.querySelector('[data-chat-composer-dock]') ||
+      document.querySelector('input-container')
+    );
+  }
+
   function buildCss(
     enabled,
     widthPercent,
@@ -48,7 +94,28 @@
 
     if (enabled) {
       css += `
-        /* 1. Gemini 回答区：.markdown-main-panel 本身全宽，由其直接子块各自按 --gwc-width 居中展开 */
+        /* 0. Gemini 新版架构（StyleX / data-chat-container）：放开对话主列与提问气泡限宽 */
+        [data-chat-container] article > div:not([data-scroll-anchor]):has(section, [data-test-id="user-query"], [data-testid="latest-turn-exchange"]),
+        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) > div:not([data-scroll-anchor]):has(section, [data-test-id="user-query"], [data-testid="latest-turn-exchange"]) {
+          width: var(--gwc-width) !important;
+          max-width: var(--gwc-width) !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
+          box-sizing: border-box !important;
+        }
+
+        [data-testid="user-prompt-bubble"] {
+          max-width: min(80%, 960px) !important;
+        }
+
+        [data-chat-container] article section :has(> table),
+        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) section :has(> table) {
+          width: 100% !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+
+        /* 1. Gemini 旧版回答区（兼容回退）：.markdown-main-panel 本身全宽，由其直接子块各自按 --gwc-width 居中展开 */
         .markdown-main-panel > :not(img):not(svg):not(video):not(canvas),
         .markdown > :not(img):not(svg):not(video):not(canvas),
         structured-content-container > :has(table):not(:has(.markdown-main-panel)):not(:has(.markdown)),
@@ -105,16 +172,13 @@
           box-sizing: border-box !important;
         }
 
-        .markdown-main-panel table,
-        .markdown table,
-        table-block table,
-        .table-block table {
+        ${TABLE_SELECTORS} {
           width: 100% !important;
           max-width: 100% !important;
           box-sizing: border-box !important;
         }
 
-        /* 3. 用户提问区 */
+        /* 3. 用户提问区（旧版兼容） */
         user-query {
           width: var(--gwc-width) !important;
           max-width: var(--gwc-width) !important;
@@ -134,7 +198,7 @@
           max-width: min(80%, 960px) !important;
         }
 
-        /* 4. 回答区顶部思考过程与底部操作栏 */
+        /* 4. 回答区顶部思考过程与底部操作栏（旧版兼容） */
         model-thoughts,
         .thoughts-container,
         message-actions,
@@ -162,8 +226,9 @@
           box-sizing: border-box !important;
         }
 
-        /* 5. 底部输入框：仅在有对话内容的页面拓宽，空白首页保持原生居中 */
-        body:has(user-query, model-response) .input-area-container {
+        /* 5. 底部输入框：仅在有对话内容的页面拓宽，空白首页保持原生居中（同时兼容新版与旧版） */
+        body:has(${HAS_CHAT_SELECTOR}) [data-chat-composer-dock] > div:has(form),
+        body:has(${HAS_CHAT_SELECTOR}) .input-area-container {
           width: var(--gwc-width) !important;
           max-width: var(--gwc-width) !important;
           margin-left: auto !important;
@@ -171,9 +236,11 @@
           box-sizing: border-box !important;
         }
 
-        body:has(user-query, model-response) .input-area-container input-area-v2,
-        body:has(user-query, model-response) .input-area-container .input-area,
-        body:has(user-query, model-response) .input-area-container .input-area-fieldset {
+        body:has(${HAS_CHAT_SELECTOR}) [data-chat-composer-dock] > div:has(form) div:has(form),
+        body:has(${HAS_CHAT_SELECTOR}) [data-chat-composer-dock] > div:has(form) form,
+        body:has(${HAS_CHAT_SELECTOR}) .input-area-container input-area-v2,
+        body:has(${HAS_CHAT_SELECTOR}) .input-area-container .input-area,
+        body:has(${HAS_CHAT_SELECTOR}) .input-area-container .input-area-fieldset {
           width: 100% !important;
           max-width: 100% !important;
           box-sizing: border-box !important;
@@ -184,22 +251,12 @@
     if (enabled || smartTableCols) {
       css += `
         /* 6. 强制 table-layout: fixed，彻底根治 Gemini 流式重建 <table> 时原生 table-layout: auto 列宽反复震荡 */
-        .markdown-main-panel table,
-        .markdown table,
-        table-block table,
-        .table-block table {
+        ${TABLE_SELECTORS} {
           table-layout: fixed !important;
           width: 100% !important;
         }
 
-        .markdown-main-panel table th,
-        .markdown-main-panel table td,
-        .markdown table th,
-        .markdown table td,
-        table-block table th,
-        table-block table td,
-        .table-block table th,
-        .table-block table td {
+        ${TABLE_CELL_SELECTORS} {
           overflow-wrap: break-word !important;
           white-space: normal !important;
         }
@@ -209,26 +266,12 @@
     if (centerTable) {
       css += `
         /* 7. 表格文字水平与垂直居中 */
-        .markdown-main-panel table th,
-        .markdown-main-panel table td,
-        .markdown table th,
-        .markdown table td,
-        table-block table th,
-        table-block table td,
-        .table-block table th,
-        .table-block table td {
+        ${TABLE_CELL_SELECTORS} {
           text-align: center !important;
           vertical-align: middle !important;
         }
 
-        .markdown-main-panel table th > *,
-        .markdown-main-panel table td > *,
-        .markdown table th > *,
-        .markdown table td > *,
-        table-block table th > *,
-        table-block table td > *,
-        .table-block table th > *,
-        .table-block table td > * {
+        ${TABLE_CELL_CHILD_SELECTORS} {
           text-align: center !important;
         }
       `;
@@ -236,12 +279,12 @@
 
     if (autoHideInput) {
       css += `
-        /* 8. 底部输入框自动隐藏（仅在已有对话页面生效） */
+        /* 8. 底部输入框自动隐藏（仅在已有对话页面生效，兼容新版 data-chat-composer-dock 与旧版 input-container） */
         #${INPUT_TRIGGER_ID} {
           display: none;
         }
 
-        body:has(user-query, model-response) #${INPUT_TRIGGER_ID} {
+        body:has(${HAS_CHAT_SELECTOR}) #${INPUT_TRIGGER_ID} {
           position: fixed;
           bottom: 0;
           left: 72px;
@@ -270,24 +313,26 @@
           transform: scaleX(1.08);
         }
 
-        body:has(user-query, model-response) input-container {
+        body:has(${HAS_CHAT_SELECTOR}) input-container,
+        body:has(${HAS_CHAT_SELECTOR}) [data-chat-composer-dock] {
           transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease !important;
           will-change: transform, opacity;
         }
 
-        html:not(.${INPUT_OPEN_CLASS}) body:has(user-query, model-response) input-container:not(:focus-within) {
+        html:not(.${INPUT_OPEN_CLASS}) body:has(${HAS_CHAT_SELECTOR}) input-container:not(:focus-within),
+        html:not(.${INPUT_OPEN_CLASS}) body:has(${HAS_CHAT_SELECTOR}) [data-chat-composer-dock]:not(:focus-within) {
           transform: translateY(calc(100% + 24px)) !important;
           opacity: 0 !important;
           pointer-events: none !important;
         }
 
-        html:not(.${INPUT_OPEN_CLASS}) body:has(user-query, model-response):not(:has(input-container:focus-within)) infinite-scroller.overlay-input-gradient {
+        html:not(.${INPUT_OPEN_CLASS}) body:has(${HAS_CHAT_SELECTOR}):not(:has(input-container:focus-within, [data-chat-composer-dock]:focus-within)) infinite-scroller.overlay-input-gradient {
           mask-image: none !important;
           -webkit-mask-image: none !important;
         }
 
         html.${INPUT_OPEN_CLASS} #${INPUT_TRIGGER_ID},
-        body:has(input-container:focus-within) #${INPUT_TRIGGER_ID} {
+        body:has(input-container:focus-within, [data-chat-composer-dock]:focus-within) #${INPUT_TRIGGER_ID} {
           opacity: 0 !important;
           pointer-events: none !important;
         }
@@ -405,7 +450,7 @@
   function syncInputTriggerBounds() {
     const trigger = document.getElementById(INPUT_TRIGGER_ID);
     if (!trigger) return;
-    const inputContainer = document.querySelector('input-container');
+    const inputContainer = getInputContainer();
     if (!inputContainer) return;
     const rect = inputContainer.getBoundingClientRect();
     if (rect.width > 200) {
@@ -439,7 +484,7 @@
       document.body.appendChild(trigger);
     }
 
-    const inputContainer = document.querySelector('input-container');
+    const inputContainer = getInputContainer();
     if (inputContainer && inputContainer !== observedInputEl) {
       if (inputResizeObserver) inputResizeObserver.disconnect();
       inputResizeObserver = new ResizeObserver(() => {
@@ -455,10 +500,18 @@
   // 仅检测真正的交互式弹出菜单/下拉框/弹窗，忽略悬停气泡提示（tooltip）
   function isOverlayMenuOpen() {
     const menus = document.querySelectorAll(
-      '.cdk-overlay-container [role="menu"], .cdk-overlay-container [role="listbox"], .cdk-overlay-container [role="dialog"], .cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-container .mat-mdc-select-panel'
+      '.cdk-overlay-container [role="menu"], .cdk-overlay-container [role="listbox"], .cdk-overlay-container [role="dialog"], .cdk-overlay-container .mat-mdc-menu-panel, .cdk-overlay-container .mat-mdc-select-panel, [role="menu"], [role="listbox"], [role="dialog"]'
     );
     for (const m of menus) {
-      if (m.getBoundingClientRect().height > 10) {
+      if (m.closest(`bard-sidenav, article, #${INPUT_TRIGGER_ID}, #${SIDEBAR_TRIGGER_ID}`)) {
+        continue;
+      }
+      const style = getComputedStyle(m);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+        continue;
+      }
+      const rect = m.getBoundingClientRect();
+      if (rect.width > 20 && rect.height > 20) {
         return true;
       }
     }
@@ -466,7 +519,7 @@
   }
 
   function isInputFocused() {
-    const ic = document.querySelector('input-container');
+    const ic = getInputContainer();
     return Boolean(ic && document.activeElement && ic.contains(document.activeElement));
   }
 
@@ -530,7 +583,7 @@
 
         // --- 2. 底部输入框自动弹出/收起 ---
         if (currentState.autoHideInput) {
-          const ic = document.querySelector('input-container');
+          const ic = getInputContainer();
           if (!ic) return;
 
           const rect = ic.getBoundingClientRect();
@@ -777,7 +830,7 @@
     // 检测 Gemini 是否正在流式输出（存在停止生成按钮）
     return Boolean(
       document.querySelector(
-        'button[aria-label*="停止"], button[aria-label*="Stop"], .stop-icon, mat-icon[data-mat-icon-name="stop"]'
+        'button[aria-label*="停止"], button[aria-label*="Stop"], button[data-testid*="stop"], .stop-icon, mat-icon[data-mat-icon-name="stop"]'
       )
     );
   }
@@ -794,9 +847,7 @@
       return;
     }
 
-    const tables = document.querySelectorAll(
-      '.markdown-main-panel table, .markdown table, table-block table, .table-block table'
-    );
+    const tables = document.querySelectorAll(TABLE_SELECTORS);
 
     let cssUpdated = false;
 

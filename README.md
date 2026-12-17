@@ -30,6 +30,13 @@
 
 ## 更新日志
 
+### v1.2.0
+- **全面适配新版 Gemini 网页架构（StyleX 重构版）**：
+  - 采用基于语义化属性（`[data-chat-container]`、`[data-test-id="user-query"]`、`[data-testid="latest-turn-exchange"]`、`[data-testid="user-prompt-bubble"]`）的稳定选择器，不依赖易变的混淆类名，同时保留对旧版 DOM 结构的兼容回退。
+  - 放开对话主列（原 `708px` 上限）与提问气泡（原 `508px` 上限）宽度限制，恢复 40% 至 100% 宽度调节。
+  - 适配新版底部输入框容器 `[data-chat-composer-dock]`，恢复放宽（解除 `660px` 限宽）及贴底自动隐藏/唤出交互；同步扩展弹出菜单检测逻辑，防止操作下拉菜单时输入框误收起。
+  - 将 `table-layout: fixed`、表格居中与智能列宽计算扩展至新版对话中的表格。
+
 ### v1.1.0
 - **彻底修复表格流式生成期间跳动问题**：
   - 宽屏模式下对表格默认启用纯静态 CSS `table-layout: fixed`，消除 Gemini 流式重建 `<table>` 时原生 `table-layout: auto` 引起的列宽震荡。
