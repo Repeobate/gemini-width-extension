@@ -30,6 +30,11 @@
 
 ## 更新日志
 
+### v1.2.1
+- **修复新版 Gemini 页面中表格未随宽屏同步拉宽的问题**：
+  - 将新版表格外层规则由仅命中直接父容器（`section :has(> table)`）扩展为放开 `section` 内全部多层表格包裹容器（`section :has(table)`），解除内层 `900px` 限宽与水平偏移。
+  - 为表格补充 `min-width: 0`，避免在 40% 至 60% 较窄宽度档位下被原生最小宽度撑出溢出。
+
 ### v1.2.0
 - **全面适配新版 Gemini 网页架构（StyleX 重构版）**：
   - 采用基于语义化属性（`[data-chat-container]`、`[data-test-id="user-query"]`、`[data-testid="latest-turn-exchange"]`、`[data-testid="user-prompt-bubble"]`）的稳定选择器，不依赖易变的混淆类名，同时保留对旧版 DOM 结构的兼容回退。

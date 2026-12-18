@@ -1,5 +1,5 @@
 (() => {
-  const INSTANCE_VERSION = '1.2.0';
+  const INSTANCE_VERSION = '1.2.1';
   if (window.__GWC_INSTANCE_VERSION__ === INSTANCE_VERSION) return;
   window.__GWC_INSTANCE_VERSION__ = INSTANCE_VERSION;
 
@@ -108,10 +108,15 @@
           max-width: min(80%, 960px) !important;
         }
 
-        [data-chat-container] article section :has(> table),
-        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) section :has(> table) {
+        [data-chat-container] article section :has(table),
+        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) section :has(table) {
           width: 100% !important;
           max-width: 100% !important;
+          min-width: 0 !important;
+          left: auto !important;
+          right: auto !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
           box-sizing: border-box !important;
         }
 
@@ -175,6 +180,7 @@
         ${TABLE_SELECTORS} {
           width: 100% !important;
           max-width: 100% !important;
+          min-width: 0 !important;
           box-sizing: border-box !important;
         }
 
