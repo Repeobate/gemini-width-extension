@@ -30,6 +30,12 @@
 
 ## 更新日志
 
+### v1.2.2
+- **适配 Deep Research 报告阅读视图（全屏报告与分屏预览）**：
+  - 放开 `[data-testid="side-panel-deep-research-content"]` 容器的 `840px` 限宽，使其跟随插件宽度滑块（`40%` 至 `100%`）同步缩放。
+  - 将报告内表格及其多层包裹容器纳入全宽重置规则并强制 `min-width: 0`，解除内层 `min-width: fit-content` 造成的右侧截断与横向溢出。
+  - 同步启用表格 `table-layout: fixed`、文字居中与智能列宽分配。
+
 ### v1.2.1
 - **修复新版 Gemini 页面中表格未随宽屏同步拉宽的问题**：
   - 将新版表格外层规则由仅命中直接父容器（`section :has(> table)`）扩展为放开 `section` 内全部多层表格包裹容器（`section :has(table)`），解除内层 `900px` 限宽与水平偏移。

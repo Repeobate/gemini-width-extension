@@ -1,5 +1,5 @@
 (() => {
-  const INSTANCE_VERSION = '1.2.1';
+  const INSTANCE_VERSION = '1.2.2';
   if (window.__GWC_INSTANCE_VERSION__ === INSTANCE_VERSION) return;
   window.__GWC_INSTANCE_VERSION__ = INSTANCE_VERSION;
 
@@ -43,7 +43,8 @@
     'table-block table',
     '.table-block table',
     '[data-chat-container] article table',
-    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table'
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table',
+    '[data-testid="side-panel-deep-research-content"] table'
   ].join(',\n        ');
   const TABLE_CELL_SELECTORS = [
     '.markdown-main-panel table th',
@@ -57,7 +58,9 @@
     '[data-chat-container] article table th',
     '[data-chat-container] article table td',
     'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table th',
-    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td'
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td',
+    '[data-testid="side-panel-deep-research-content"] table th',
+    '[data-testid="side-panel-deep-research-content"] table td'
   ].join(',\n        ');
   const TABLE_CELL_CHILD_SELECTORS = [
     '.markdown-main-panel table th > *',
@@ -71,7 +74,9 @@
     '[data-chat-container] article table th > *',
     '[data-chat-container] article table td > *',
     'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table th > *',
-    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td > *'
+    'article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) table td > *',
+    '[data-testid="side-panel-deep-research-content"] table th > *',
+    '[data-testid="side-panel-deep-research-content"] table td > *'
   ].join(',\n        ');
 
   function getInputContainer() {
@@ -109,7 +114,8 @@
         }
 
         [data-chat-container] article section :has(table),
-        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) section :has(table) {
+        article:has([data-test-id="user-query"], [data-testid="latest-turn-exchange"]) section :has(table),
+        [data-testid="side-panel-deep-research-content"] :has(table) {
           width: 100% !important;
           max-width: 100% !important;
           min-width: 0 !important;
@@ -117,6 +123,15 @@
           right: auto !important;
           margin-left: 0 !important;
           margin-right: 0 !important;
+          box-sizing: border-box !important;
+        }
+
+        /* 0.5 Deep Research 报告阅读视图（分屏预览与全屏报告共用容器） */
+        [data-testid="side-panel-deep-research-content"] {
+          width: var(--gwc-width) !important;
+          max-width: var(--gwc-width) !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
           box-sizing: border-box !important;
         }
 
